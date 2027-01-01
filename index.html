@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shadow Fight: Web Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="arena-canvas" aria-label="Đấu trường Shadow Fight Web Edition"></canvas>
+
+    <!-- HUD chiến đấu kiểu Shadow Fight 2 -->
+    <div id="battle-hud" class="battle-hud hidden">
+      <div class="fighter-hud left">
+        <div class="name-row">
+          <span id="p1-name" class="fighter-name">CHIẾN BINH</span>
+          <span id="p1-weapon-tag" class="weapon-tag">KATANA</span>
+        </div>
+        <div class="hp-frame">
+          <div id="p1-hp-delay" class="hp-delay"></div>
+          <div id="p1-hp-fill" class="hp-fill"></div>
+          <div class="hp-ticks"></div>
+        </div>
+        <div class="sub-bar">
+          <div id="p1-rounds" class="round-pips">
+            <span class="r-pip"></span>
+            <span class="r-pip"></span>
+          </div>
+          <div class="energy-frame" title="Năng lượng Bóng Tối (I / Space)">
+            <div id="p1-energy-fill" class="energy-fill"></div>
+          </div>
+          <div id="p1-shuriken" class="shuriken-pill" title="Phi tiêu (L)">✦</div>
+        </div>
+      </div>
+
+      <div class="center-hud">
+        <div id="timer-box" class="timer-box">99</div>
+        <div id="stage-label" class="stage-label">MÀN 1</div>
+      </div>
+
+      <div class="fighter-hud right">
+        <div class="name-row">
+          <span id="p2-weapon-tag" class="weapon-tag">SAI</span>
+          <span id="p2-name" class="fighter-name">NINJA BÓNG ĐÊM</span>
+        </div>
+        <div class="hp-frame">
+          <div id="p2-hp-delay" class="hp-delay"></div>
+          <div id="p2-hp-fill" class="hp-fill"></div>
+          <div class="hp-ticks"></div>
+        </div>
+        <div class="sub-bar">
+          <div id="p2-shuriken" class="shuriken-pill">✦</div>
+          <div class="energy-frame">
+            <div id="p2-energy-fill" class="energy-fill"></div>
+          </div>
+          <div id="p2-rounds" class="round-pips">
+            <span class="r-pip"></span>
+            <span class="r-pip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-buttons">
+        <button id="btn-hud-sound" class="hud-icon-btn" title="Âm thanh (M)">🔊</button>
+        <button id="btn-hud-menu" class="hud-icon-btn" title="Menu chính (Esc)">☰</button>
+      </div>
+    </div>
+
+    <!-- Thông báo lớn giữa sân: ROUND 1 / FIGHT! / K.O.! / PERFECT! -->
+    <div id="announcer" class="announcer hidden">
+      <div id="announcer-sub" class="ann-sub"></div>
+      <div id="announcer-text" class="ann-text">ROUND 1</div>
+    </div>
+
+    <!-- Menu chính -->
+    <div id="menu-overlay" class="overlay">
+      <div class="menu-panel">
+        <div class="logo-kicker">WEB EDITION • HTML5 CANVAS 2D</div>
+        <h1 class="game-logo">SHADOW <span>FIGHT</span></h1>
+        <p class="menu-desc">Đồ họa bóng đen tương phản • Khớp xương 2D &amp; vật lý vải • Best of 3</p>
+
+        <div class="select-section">
+          <div class="sec-title">CHỌN VŨ KHÍ</div>
+          <div class="chip-grid" id="weapon-picker">
+            <button class="chip" data-weapon="unarmed">
+              <strong>Tay không</strong>
+              <small>Nhanh • Đá xoay</small>
+            </button>
+            <button class="chip active" data-weapon="katana">
+              <strong>Katana</strong>
+              <small>Cân bằng • Chém sâu</small>
+            </button>
+            <button class="chip" data-weapon="sai">
+              <strong>Song đao Sai</strong>
+              <small>Cực nhanh • Combo</small>
+            </button>
+            <button class="chip" data-weapon="staff">
+              <strong>Gậy trường</strong>
+              <small>Tầm xa • Quét rộng</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="select-section">
+          <div class="sec-title">CHỌN VÕ ĐƯỜNG &amp; ĐỐI THỦ</div>
+          <div class="stage-grid" id="stage-picker">
+            <button class="stage-chip active" data-stage="0">
+              <strong>1. Hoàng Hôn</strong>
+              <small>Ninja Bóng Đêm</small>
+            </button>
+            <button class="stage-chip" data-stage="1">
+              <strong>2. Đêm Trăng</strong>
+              <small>Samurai / Lính Thương</small>
+            </button>
+            <button class="stage-chip" data-stage="2">
+              <strong>3. Mưa Anh Đào</strong>
+              <small>Quỷ Vương (Boss)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="play-btn">BẮT ĐẦU TRẬN ĐẤU</button>
+          <button id="btn-menu-sound" class="sound-btn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
+        </div>
+
+        <div class="controls-strip">
+          <span><kbd>A</kbd><kbd>D</kbd> Tiến / Lùi (Giữ lùi = Đỡ)</span>
+          <span><kbd>W</kbd> Nhảy / Lộn</span>
+          <span><kbd>S</kbd> Cúi / Lăn né</span>
+          <span><kbd>J</kbd> Chém (Combo)</span>
+          <span><kbd>K</kbd> Đá / Đòn nặng</span>
+          <span><kbd>L</kbd> Phi tiêu</span>
+          <span><kbd>I</kbd> / <kbd>Space</kbd> Tuyệt chiêu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Màn hình kết thúc trận đấu -->
+    <div id="result-overlay" class="overlay hidden">
+      <div class="result-panel">
+        <div id="res-kicker" class="logo-kicker">KẾT THÚC TRẬN ĐẤU</div>
+        <h2 id="res-title" class="res-title">CHIẾN THẮNG!</h2>
+        <div id="res-stats" class="res-stats"></div>
+        <div class="res-actions">
+          <button id="btn-rematch" class="play-btn">ĐẤU LẠI</button>
+          <button id="btn-next-stage" class="secondary-btn">MÀN TIẾP THEO</button>
+          <button id="btn-back-menu" class="sound-btn">MENU CHÍNH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nút cảm ứng cho điện thoại -->
+    <div id="touch-hud" class="touch-hud hidden">
+      <div class="touch-pad">
+        <button data-act="up" class="t-btn up">▲</button>
+        <div class="t-mid">
+          <button data-act="left" class="t-btn">◀</button>
+          <button data-act="right" class="t-btn">▶</button>
+        </div>
+        <button data-act="down" class="t-btn down">▼</button>
+      </div>
+      <div class="touch-attacks">
+        <button data-act="magic" class="t-btn magic">I</button>
+        <button data-act="throw" class="t-btn throw">L</button>
+        <button data-act="kick" class="t-btn kick">K</button>
+        <button data-act="hit" class="t-btn hit">J</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
